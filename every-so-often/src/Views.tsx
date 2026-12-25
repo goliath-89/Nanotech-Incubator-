@@ -123,7 +123,7 @@ export function MaidView({ trackers, visitDays, today, onDays, onOpen, onDone, s
           ))}
         </ul>
         {now.length > 0 && (
-          <button type="button" className="btn-dark mt-4 w-full disabled:bg-gray-100 disabled:text-slate" disabled={!chosen.length}
+          <button type="button" className="btn-dark mt-4 w-full disabled:bg-gray-100 disabled:text-gray-600" disabled={!chosen.length}
             onClick={() => { onDone(chosen); setTicked([]); setExtra([]) }}>
             {chosen.length ? `Mark ${chosen.length} done` : 'Tick finished jobs'}
           </button>
@@ -149,7 +149,7 @@ export function MaidView({ trackers, visitDays, today, onDays, onOpen, onDone, s
             {DAYS.map(([n, l]) => (
               <button key={n} type="button" aria-pressed={visitDays.includes(n)}
                 onClick={() => onDays(visitDays.includes(n) ? visitDays.filter((x) => x !== n) : [...visitDays, n].sort())}
-                className={`min-h-11 rounded-lg border text-[13px] font-medium transition ${visitDays.includes(n) ? 'border-ink bg-ink text-white' : 'border-line bg-white text-gray-600 hover:bg-gray-50'}`}>{l}</button>
+                className={`min-h-11 rounded-lg border text-[13px] font-medium transition ${visitDays.includes(n) ? 'border-ink bg-ink text-onink' : 'border-line bg-surface text-gray-600 hover:bg-gray-50'}`}>{l}</button>
             ))}
           </div>
         </section>

@@ -134,7 +134,7 @@ describe('calendar and backup', () => {
     const ics = toIcs([make({ title: 'Sheets, pillows; etc', lastDone: T })], T)
     expect(ics).toContain('DTSTART;VALUE=DATE:20270115')
     expect(ics).toContain('SUMMARY:Sheets\\, pillows\\; etc')
-    expect(ics).toContain('TRIGGER:-P1D')
+    expect(ics).toContain('TRIGGER:-PT15H')
     expect(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true)
   })
   it('puts overdue items on today, not in the past', () => {

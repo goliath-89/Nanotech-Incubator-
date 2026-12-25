@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarSync, CircleCheck, Plus } from 'lucide-react'
+import { CircleCheck, Plus, Settings as Gear } from 'lucide-react'
 import {
   byDue, formatDate, markDone, sampleTrackers, snooze, statusOf, todayLocal, type AppData, type Category, type Tracker,
 } from './logic'
-import { More } from './More'
+import { useCalendar } from './calendar'
+import { Settings } from './Settings'
 import { useStore } from './store'
 import { TrackerDetail } from './TrackerDetail'
 import { applyDraft, draftOf, emptyDraft, TrackerForm, type Draft } from './TrackerForm'
@@ -49,7 +50,9 @@ const glanceOf = (t: Tracker, today: string): Glance => {
 
 export default function App() {
   const today = useToday()
-  const { data, state, update, updateTracker, retry } = useStore(today)
+  const store = useStore(today)
+  const { data, state, update, updateTracker, retry } = store
+  const calendar = useCalendar(store, today)
   const [view, setView] = useState(viewFromHash)
   const [category, setCategory] = useState<Category | 'all'>('all')
   const [glance, setGlance] = useState<Glance | null>(null)
@@ -67,7 +70,11 @@ export default function App() {
 
   const say = (msg: string, undoTo?: AppData) => {
     clearTimeout(timer.current)
-    setToast({ msg, key: Date.now(), undo: undoTo && (() => { update(() => undoTo); setToast(null) }) })
+    setToast({ msg, key: Date.now(), undo: undoTo && (() => {
+      // The calendar record tracks what is really in Google Calendar, so undo must not rewind it.
+      update((d) => ({ ...undoTo, calendar: d.calendar }))
+      setToast(null)
+    }) })
     timer.current = setTimeout(() => setToast(null), undoTo ? 7000 : 3000)
   }
 
@@ -104,6 +111,14 @@ export default function App() {
     say(existing ? 'Changes saved' : `Added ${t.title}`)
   }
 
+  const reminderText = (t: Tracker) => {
+    const { on, time, events } = data.calendar
+    if (!on || t.finished || calendar.status.phase === 'unavailable') return null
+    if (!events[t.id] || calendar.status.phase !== 'idle' || calendar.behind) return 'Reminder not in Google Calendar yet.'
+    const { due } = statusOf(t, today)
+    return due < today ? `Overdue. Google Calendar reminds you again at ${time}.` : `Google Calendar reminds you ${formatDate(due, { weekday: true })} at ${time}.`
+  }
+
   const go = (v: View) => { setView(v); location.hash = v }
 
   const PILLS: { id: Glance; label: string; dot: string }[] = [
@@ -119,7 +134,7 @@ export default function App() {
           <h1 className="text-xl font-semibold tracking-tight whitespace-nowrap sm:text-3xl">Every so often</h1>
           <p className="text-sm text-slate">{formatDate(today, { weekday: true })}</p>
         </div>
-        <button type="button" aria-label="Calendar and backup" title="Calendar and backup" onClick={() => setMore(true)} className="btn-light w-11 px-0"><CalendarSync size={19} /></button>
+        <button type="button" aria-label="Settings" title="Settings" onClick={() => setMore(true)} className="btn-light w-11 px-0"><Gear size={19} /></button>
         <button type="button" onClick={() => setDraft(emptyDraft(today))} disabled={state === 'connecting'} className="btn-dark px-3 sm:px-4"><Plus size={18} />Add Tracker</button>
       </header>
 
@@ -128,7 +143,7 @@ export default function App() {
           {PILLS.map((p) => (
             <button key={p.id} type="button" aria-pressed={view === 'trackers' && glance === p.id}
               onClick={() => { setGlance(view === 'trackers' && glance === p.id ? null : p.id); if (view !== 'trackers') go('trackers') }}
-              className={`flex min-h-14 flex-col items-start justify-between gap-1 rounded-2xl border bg-white px-3 py-2.5 text-left shadow-xs transition hover:bg-gray-50 active:scale-[0.98] sm:flex-row sm:items-center sm:px-4 ${view === 'trackers' && glance === p.id ? 'border-ink' : 'border-line'}`}>
+              className={`flex min-h-14 flex-col items-start justify-between gap-1 rounded-2xl border bg-surface px-3 py-2.5 text-left shadow-xs transition hover:bg-gray-50 active:scale-[0.98] sm:flex-row sm:items-center sm:px-4 ${view === 'trackers' && glance === p.id ? 'border-ink' : 'border-line'}`}>
               <span className="flex items-center gap-2 text-[13px] leading-tight font-medium text-gray-600 sm:text-sm">
                 <span className={`size-2 shrink-0 rounded-full ${p.dot}`} />{p.label}
               </span>
@@ -143,6 +158,13 @@ export default function App() {
           <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-red-50 p-4 text-[15px] text-red-700">
             Your last change wasn't saved to your account. It's still here in this browser.
             <button type="button" className="btn-light text-ink" onClick={() => void retry()}>Try again</button>
+          </div>
+        )}
+
+        {calendar.status.phase === 'error' && (
+          <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-amber-50 p-4 text-[15px] text-amber-800">
+            Your phone reminders are not up to date.
+            <button type="button" className="btn-light text-ink" onClick={() => setMore(true)}>See why</button>
           </div>
         )}
 
@@ -191,7 +213,7 @@ export default function App() {
       </main>
 
       {open && !draft && (
-        <TrackerDetail t={open} today={today} onClose={() => setOpenId(null)} onDone={(on) => complete([open.id], on)}
+        <TrackerDetail t={open} today={today} reminder={reminderText(open)} onClose={() => setOpenId(null)} onDone={(on) => complete([open.id], on)}
           onSnooze={(n) => {
             const next = snooze(open, n, today)
             updateTracker(open.id, () => next)
@@ -208,16 +230,16 @@ export default function App() {
       )}
       {draft && <TrackerForm draft={draft} today={today} onChange={setDraft} onClose={() => setDraft(null)} onSave={saveDraft} />}
       {more && (
-        <More data={data} today={today} state={state} onClose={() => setMore(false)} onRetry={() => void retry()}
+        <Settings data={data} today={today} state={state} calendar={calendar} onClose={() => setMore(false)} onRetry={() => void retry()}
           onSamples={() => { update((d) => ({ ...d, trackers: sampleTrackers(today) })); setMore(false); say('Samples loaded', data) }}
-          onReplace={(d, msg) => { update(() => d); setMore(false); say(msg, data) }} />
+          onReplace={(d, msg) => { update((cur) => ({ ...cur, ...d })); setMore(false); say(msg, data) }} />
       )}
 
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-5 z-10 flex justify-center px-4">
         {toast && (
-          <div key={toast.key} className="pointer-events-auto flex min-h-12 max-w-full animate-toast items-center gap-3 rounded-2xl bg-ink py-1 pr-2 pl-4 text-[15px] text-white shadow-lg">
+          <div key={toast.key} className="pointer-events-auto flex min-h-12 max-w-full animate-toast items-center gap-3 rounded-2xl bg-ink py-1 pr-2 pl-4 text-[15px] text-onink shadow-lg">
             <CircleCheck size={18} className="shrink-0 text-good" aria-hidden /><span className="py-2 pr-2 [overflow-wrap:anywhere]">{toast.msg}</span>
-            {toast.undo && <button type="button" onClick={toast.undo} className="min-h-10 shrink-0 rounded-xl px-3 font-semibold outline-white hover:bg-white/10">Undo</button>}
+            {toast.undo && <button type="button" onClick={toast.undo} className="min-h-10 shrink-0 rounded-xl px-3 font-semibold outline-onink hover:bg-onink/10">Undo</button>}
           </div>
         )}
       </div>

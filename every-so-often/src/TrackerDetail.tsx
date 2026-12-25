@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { BrushCleaning, CalendarPlus, Check, Pencil, Star, Trash2 } from 'lucide-react'
+import { BellRing, BrushCleaning, CalendarPlus, Check, Pencil, Star, Trash2 } from 'lucide-react'
 import { countdown, daysBetween, describeInterval, formatDate, googleCalendarUrl, isDate, statusOf, type Tracker } from './logic'
 import { Bar, Label, Pill, Sheet, categoryOf } from './ui'
 
-export function TrackerDetail({ t, today, onClose, onDone, onSnooze, onToggle, onEdit, onDelete }: {
-  t: Tracker; today: string; onClose: () => void; onDone: (on: string) => void; onSnooze: (days: number) => void
+export function TrackerDetail({ t, today, reminder, onClose, onDone, onSnooze, onToggle, onEdit, onDelete }: {
+  t: Tracker; today: string; reminder: string | null; onClose: () => void; onDone: (on: string) => void; onSnooze: (days: number) => void
   onToggle: (k: 'important' | 'helper') => void; onEdit: () => void; onDelete: () => void
 }) {
   const [other, setOther] = useState('')
@@ -65,7 +65,9 @@ export function TrackerDetail({ t, today, onClose, onDone, onSnooze, onToggle, o
             </ul>
           ) : <p className="text-[15px] text-slate">Not done yet.</p>}
         </div>
-        <a className="btn-light w-full" href={googleCalendarUrl(t, today)} target="_blank" rel="noreferrer"><CalendarPlus size={18} />Add to Google Calendar</a>
+        {reminder
+          ? <p className="flex items-center gap-2.5 rounded-xl bg-gray-50 p-3.5 text-[15px] text-gray-600"><BellRing size={18} className="shrink-0" />{reminder}</p>
+          : <a className="btn-light w-full" href={googleCalendarUrl(t, today)} target="_blank" rel="noreferrer"><CalendarPlus size={18} />Add to Google Calendar</a>}
         <div className="grid grid-cols-2 gap-3">
           <button type="button" className="btn-light" onClick={onEdit}><Pencil size={17} />Edit</button>
           <button type="button" className="btn-light text-red-700" onClick={onDelete}><Trash2 size={17} />Delete</button>

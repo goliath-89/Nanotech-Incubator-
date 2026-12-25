@@ -24,7 +24,7 @@ export const emptyDraft = (today: string): Draft => ({
 })
 export const draftOf = (t: Tracker): Draft => ({
   id: t.id, title: t.title, category: t.category, mode: t.mode, every: String(t.every), unit: t.unit,
-  lastDone: t.lastDone ?? '', due: t.due ?? '', important: t.important, helper: t.helper, remindDays: t.remindDays, notes: t.notes,
+  lastDone: t.lastDone ?? '', due: t.due ?? '', important: t.important, helper: t.helper, remindDays: Math.min(t.remindDays, 28), notes: t.notes,
 })
 
 const IDEAS: (Partial<Draft> & { title: string })[] = [
@@ -33,7 +33,7 @@ const IDEAS: (Partial<Draft> & { title: string })[] = [
   { title: 'Car service', category: 'auto', every: '12', unit: 'months', mode: 'interval', important: true },
   { title: 'Dentist check-up', category: 'health', every: '6', unit: 'months', mode: 'interval', important: true },
   { title: 'Loyalty points expire', category: 'documents', mode: 'once', remindDays: 14 },
-  { title: 'Car insurance renewal', category: 'documents', every: '1', unit: 'years', mode: 'fixed', important: true, remindDays: 30 },
+  { title: 'Car insurance renewal', category: 'documents', every: '1', unit: 'years', mode: 'fixed', important: true, remindDays: 28 },
 ]
 
 const MODES = [['interval', 'After last done'], ['fixed', 'Fixed dates'], ['once', 'One-off']] as const
@@ -156,12 +156,12 @@ export function TrackerForm({ draft: d, today, onChange, onClose, onSave }: {
           <Pill on={d.helper} onClick={() => set({ helper: !d.helper })}><span className="flex items-center gap-2"><BrushCleaning size={16} />For the maid</span></Pill>
         </div>
         <div>
-          <Label htmlFor="f-remind">Calendar alert</Label>
+          <Label htmlFor="f-remind">Remind me</Label>
           <select id="f-remind" className="field" value={d.remindDays} onChange={(e) => set({ remindDays: +e.target.value })}>
-            {[[0, 'On the day'], [1, '1 day before'], [3, '3 days before'], [7, '1 week before'], [14, '2 weeks before'], [30, '30 days before']]
+            {[[0, 'On the day'], [1, '1 day before'], [3, '3 days before'], [7, '1 week before'], [14, '2 weeks before'], [28, '4 weeks before']]
               .map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <p className="mt-1.5 text-sm text-slate">Used when you export to your calendar.</p>
+          <p className="mt-1.5 text-sm text-slate">Turn on phone reminders in Settings. They ring on the day as well.</p>
         </div>
         <div>
           <Label htmlFor="f-notes">Notes</Label>

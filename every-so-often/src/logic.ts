@@ -217,7 +217,8 @@ export function toIcs(trackers: Tracker[], today: string): string {
       `DTSTART;VALUE=DATE:${compact(d)}`, `DTEND;VALUE=DATE:${compact(addDays(d, 1))}`,
       `SUMMARY:${esc(t.title)}`, `DESCRIPTION:${esc([describeInterval(t), t.notes].filter(Boolean).join('\n'))}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(t.title)}`,
-      t.remindDays ? `TRIGGER:-P${t.remindDays}D` : 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT',
+      // 9 in the morning, that many days before
+      t.remindDays ? `TRIGGER:-PT${t.remindDays * 24 - 9}H` : 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT',
     ]
   })
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Every so often//EN', ...events, 'END:VCALENDAR', ''].map(fold).join('\r\n')
@@ -225,7 +226,21 @@ export function toIcs(trackers: Tracker[], today: string): string {
 
 // Backup
 
-export type AppData = { trackers: Tracker[]; visitDays: number[] }
+export type CalendarState = {
+  on: boolean
+  /** When alerts ring, HH:MM. */
+  time: string
+  /** Tracker id to its Google Calendar event, and a fingerprint of what was last sent. */
+  events: Record<string, { id: string; sig: string }>
+}
+export type AppData = { trackers: Tracker[]; visitDays: number[]; calendar: CalendarState }
+
+export const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
+export function cleanCalendar(v: unknown): CalendarState {
+  const c = (v ?? {}) as Partial<CalendarState>
+  const events = Object.entries(c.events ?? {}).filter(([, e]) => typeof e?.id === 'string' && typeof e.sig === 'string')
+  return { on: c.on === true, time: isTime(c.time) ? c.time : '09:00', events: Object.fromEntries(events) }
+}
 
 const oneOf = <T extends string>(v: unknown, list: readonly T[]): v is T => list.includes(v as T)
 
@@ -248,7 +263,7 @@ export function isTracker(v: unknown): v is Tracker {
 export const isVisitDays = (v: unknown): v is number[] =>
   Array.isArray(v) && v.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)
 
-export function parseBackup(text: string): AppData {
+export function parseBackup(text: string): Pick<AppData, 'trackers' | 'visitDays'> {
   let raw: { app?: unknown; trackers?: unknown; visitDays?: unknown }
   try {
     raw = JSON.parse(text)

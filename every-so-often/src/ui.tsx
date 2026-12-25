@@ -31,7 +31,7 @@ export const Badge = ({ status, children }: { status: Status; children: ReactNod
 export const Pill = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) => (
   <button type="button" aria-pressed={on} onClick={onClick}
     className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition active:scale-[0.97] ${
-      on ? 'border-ink bg-ink text-white' : 'border-line bg-white text-gray-600 hover:bg-gray-50 hover:text-ink'}`}>
+      on ? 'border-ink bg-ink text-onink' : 'border-line bg-surface text-gray-600 hover:bg-gray-50 hover:text-ink'}`}>
     {children}
   </button>
 )
@@ -44,7 +44,7 @@ export function Segments<T extends string>({ label, value, options, onChange }: 
       {options.map(([id, text]) => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
           className={`min-h-10 flex-1 rounded-lg px-1.5 text-sm whitespace-nowrap font-medium transition ${
-            value === id ? 'bg-white text-ink shadow-xs' : 'text-gray-600 hover:text-ink'}`}>
+            value === id ? 'bg-raised text-ink shadow-xs' : 'text-gray-600 hover:text-ink'}`}>
           {text}
         </button>
       ))}
@@ -68,7 +68,7 @@ export function Sheet({ title, onClose, children, footer, dismissOnBackdrop = tr
     <dialog ref={ref} aria-labelledby="sheet-title"
       onCancel={(e) => { e.preventDefault(); onClose() }}
       onMouseDown={(e) => { if (dismissOnBackdrop && e.target === e.currentTarget) onClose() }}
-      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none animate-drawer overflow-hidden rounded-t-3xl bg-white text-ink shadow-xl backdrop:bg-gray-900/40 sm:m-auto sm:max-w-lg sm:rounded-3xl">
+      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none animate-drawer overflow-hidden rounded-t-3xl bg-surface text-ink shadow-xl backdrop:bg-black/45 sm:m-auto sm:max-w-lg sm:rounded-3xl">
       <div className="flex max-h-[92dvh] flex-col">
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
           <h2 id="sheet-title" className="pt-1.5 text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{title}</h2>
@@ -78,7 +78,7 @@ export function Sheet({ title, onClose, children, footer, dismissOnBackdrop = tr
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">{children}</div>
-        {footer && <div className="border-t border-line bg-white p-4">{footer}</div>}
+        {footer && <div className="border-t border-line bg-surface p-4">{footer}</div>}
       </div>
     </dialog>
   )

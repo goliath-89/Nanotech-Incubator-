@@ -2,10 +2,27 @@
 
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif;
-  --color-canvas: #f9fafb;
-  --color-line: #e5e7eb;
-  --color-ink: #111827;
-  --color-slate: #6b7280;
+  /* light-dark() follows color-scheme, set on :root below. */
+  --color-canvas: light-dark(#f9fafb, #101216);
+  --color-surface: light-dark(#ffffff, #1a1d23);
+  --color-raised: light-dark(#ffffff, #434a57);
+  --color-line: light-dark(#e5e7eb, #30353f);
+  --color-ink: light-dark(#111827, #f3f4f6);
+  --color-onink: light-dark(#ffffff, #111827);
+  --color-slate: light-dark(#6b7280, #9ca3af);
+  --color-gray-50: light-dark(#f9fafb, #23272f);
+  --color-gray-100: light-dark(#f3f4f6, #2b303a);
+  --color-gray-200: light-dark(#e5e7eb, #2b303a);
+  --color-gray-400: light-dark(#9ca3af, #8b93a1);
+  --color-gray-500: light-dark(#6b7280, #9ca3af);
+  --color-gray-600: light-dark(#4b5563, #c3c8d1);
+  --color-gray-700: light-dark(#374151, #d1d5db);
+  --color-red-50: light-dark(#fef2f2, #3b1a1d);
+  --color-red-700: light-dark(#b91c1c, #fca5a5);
+  --color-amber-50: light-dark(#fffbeb, #382a10);
+  --color-amber-800: light-dark(#92400e, #fcd34d);
+  --color-emerald-50: light-dark(#ecfdf5, #10301f);
+  --color-emerald-800: light-dark(#065f46, #6ee7b7);
   --color-late: #ef4444;
   --color-soon: #f59e0b;
   --color-good: #10b981;
@@ -16,7 +33,10 @@
 }
 
 @layer base {
-  :root { color-scheme: light; }
+  /* Claude sets data-theme on a hosted page; data-mode is the choice made in Settings and wins. */
+  :root { color-scheme: light dark; }
+  :root[data-theme="light"], :root[data-mode="light"] { color-scheme: light; }
+  :root[data-theme="dark"]:not([data-mode="light"]), :root[data-mode="dark"] { color-scheme: dark; }
   body { background: var(--color-canvas); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
   button:not(:disabled), summary { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
@@ -28,10 +48,10 @@
 @utility btn {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-medium transition active:scale-[0.98] disabled:active:scale-100;
 }
-@utility btn-dark { @apply btn bg-ink text-white hover:bg-gray-700; }
-@utility btn-light { @apply btn border border-line bg-white text-ink shadow-xs hover:bg-gray-50 active:bg-gray-100; }
-@utility card { @apply rounded-2xl border border-line bg-white shadow-xs; }
+@utility btn-dark { @apply btn bg-ink text-onink hover:bg-gray-700; }
+@utility btn-light { @apply btn border border-line bg-surface text-ink shadow-xs hover:bg-gray-50 active:bg-gray-100; }
+@utility card { @apply rounded-2xl border border-line bg-surface shadow-xs; }
 @utility field {
-  @apply min-h-11 w-full min-w-0 rounded-xl border border-line bg-white px-3 text-base text-ink placeholder:text-slate;
+  @apply min-h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3 text-base text-ink placeholder:text-slate;
 }
 @utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
