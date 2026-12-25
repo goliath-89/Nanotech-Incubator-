@@ -107,8 +107,8 @@ export function MaidView({ trackers, visitDays, today, onDays, onOpen, onDone, s
   return (
     <div className="grid items-start gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section className="card p-5" aria-label="Jobs for the next visit">
-        <h2 className="text-[17px] font-semibold">{visit ? (visit === today ? 'She comes today' : `Next visit ${formatDate(visit, { weekday: true })}`) : 'No visit days yet'}</h2>
-        <p className="mb-3 text-sm text-slate">{visit ? `Jobs due before ${after ? formatDate(after, { weekday: true }) : 'the visit after'}. Anything left stays on the list.` : 'Pick the days she comes.'}</p>
+        <h2 className="text-[17px] font-semibold">{visit ? (visit === today ? 'Visit today' : `Next visit ${formatDate(visit, { weekday: true })}`) : 'No visit days yet'}</h2>
+        <p className="mb-3 text-sm text-slate">{visit ? `Jobs due before ${after ? formatDate(after, { weekday: true }) : 'the visit after'}. Anything left stays on the list.` : 'Pick the visit days.'}</p>
         {now.length === 0 && <p className="py-3 text-[15px] text-slate">Nothing due for this visit. Tag a tracker "For the maid" to see it here.</p>}
         <ul className="divide-y divide-line">
           {now.map((t) => (
@@ -125,7 +125,7 @@ export function MaidView({ trackers, visitDays, today, onDays, onOpen, onDone, s
         {now.length > 0 && (
           <button type="button" className="btn-dark mt-4 w-full disabled:bg-gray-100 disabled:text-slate" disabled={!chosen.length}
             onClick={() => { onDone(chosen); setTicked([]); setExtra([]) }}>
-            {chosen.length ? `Mark ${chosen.length} done` : 'Tick what she did'}
+            {chosen.length ? `Mark ${chosen.length} done` : 'Tick finished jobs'}
           </button>
         )}
         {later.length > 0 && (
@@ -144,7 +144,7 @@ export function MaidView({ trackers, visitDays, today, onDays, onOpen, onDone, s
       </section>
       <div className="space-y-4">
         <section className="card p-5" aria-label="Visit days">
-          <h2 className="mb-3 text-[17px] font-semibold">She comes on</h2>
+          <h2 className="mb-3 text-[17px] font-semibold">Visit days</h2>
           <div className="grid grid-cols-7 gap-1.5">
             {DAYS.map(([n, l]) => (
               <button key={n} type="button" aria-pressed={visitDays.includes(n)}
